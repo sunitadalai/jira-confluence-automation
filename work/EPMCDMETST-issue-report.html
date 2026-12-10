@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jira Report: EPMCDMETST</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #f4f5f7; color: #172b4d; }
+  main { max-width: 960px; margin: 32px auto; padding: 0 16px; }
+  h1 { margin-bottom: 4px; }
+  .meta { color: #6b778c; margin-bottom: 24px; }
+  .cards { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .card { flex: 1; min-width: 160px; background: #fff; border-radius: 6px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.15); border-top: 4px solid #0052cc; }
+  .card.open { border-color: #ff991f; }
+  .card.closed { border-color: #36b37e; }
+  .card.pending { border-color: #de350b; }
+  .card .num { font-size: 28px; font-weight: 600; }
+  .card .lbl { color: #6b778c; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); margin-bottom: 24px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #dfe1e6; }
+  th { background: #0052cc; color: #fff; text-align: right; }
+  td { text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr:hover { background: #f0f5ff; }
+  section { background: #fff; padding: 8px 20px 16px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.15); margin-bottom: 24px; }
+  section table { box-shadow: none; }
+  section th { text-align: left; }
+  section td { text-align: left; }
+  code { background: #f4f5f7; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+  li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jira Report: EPMCDMETST (EPM-CDME-TEST)</h1>
+  <div class="meta">Generated: 2026-12-09 | Source: https://jiraeu.epam.com</div>
+
+  <h2>Stories</h2>
+  <div class="cards">
+    <div class="card"><div class="num">46,525</div><div class="lbl">Total</div></div>
+    <div class="card open"><div class="num">45,657</div><div class="lbl">Open</div></div>
+    <div class="card closed"><div class="num">868</div><div class="lbl">Closed</div></div>
+    <div class="card pending"><div class="num">45,427</div><div class="lbl">Pending (To Do)</div></div>
+  </div>
+
+  <h2>Summary</h2>
+  <table>
+    <thead>
+      <tr><th>Scope</th><th>Total Issues</th><th>Total Open</th><th>Total Closed</th><th>Pending (To Do)</th><th>In Progress</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Stories</td><td>46,525</td><td>45,657</td><td>868</td><td>45,427</td><td>230</td></tr>
+      <tr><td>All issue types</td><td>62,194</td><td>60,818</td><td>1,376</td><td>60,536</td><td>282</td></tr>
+    </tbody>
+  </table>
+
+  <section>
+    <h2>Definitions</h2>
+    <table>
+      <thead><tr><th>Term</th><th>Meaning</th><th>Jira status</th></tr></thead>
+      <tbody>
+        <tr><td>Closed</td><td>Work finished</td><td>Status category <em>Done</em> (Verified, Closed, Resolved)</td></tr>
+        <tr><td>Open</td><td>Not finished (Pending + In Progress)</td><td>Status category <em>not Done</em></td></tr>
+        <tr><td>Pending</td><td>Not yet started</td><td>Status category <em>To Do</em> (Open, Blocked, Reopened)</td></tr>
+        <tr><td>In Progress</td><td>Currently being worked on</td><td>Status category <em>In Progress</em></td></tr>
+      </tbody>
+    </table>
+    <p>Open = Pending + In Progress. Total = Open + Closed.</p>
+  </section>
+
+  <section>
+    <h2>JQL used</h2>
+    <ul>
+      <li>Stories, open: <code>project = EPMCDMETST AND issuetype = Story AND statusCategory != Done</code></li>
+      <li>Stories, closed: <code>project = EPMCDMETST AND issuetype = Story AND statusCategory = Done</code></li>
+      <li>Stories, pending: <code>project = EPMCDMETST AND issuetype = Story AND statusCategory = "To Do"</code></li>
+      <li>All issues: the same queries without the <code>issuetype = Story</code> clause</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
