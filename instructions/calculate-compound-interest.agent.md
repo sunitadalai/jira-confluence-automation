@@ -1,0 +1,6 @@
+- Use `calculator/compound_interest.py` when the user requests compound interest with monthly compounding.
+- Obtain the principal, annual interest rate as a percentage, and duration in years and additional months; ask for missing values rather than relying on defaults.
+- From the repository root on Windows, run `python calculator\compound_interest.py --principal 15847 --annual-rate 7.34 --years 8 --months 7`, replacing all values with the user's inputs; use `0` for an unused duration unit and adapt the path for other platforms.
+- Supply finite non-negative numbers for principal and rate and non-negative integers for years and months; the script adds years converted to months and the additional months.
+- Present the compound interest and final balance in dollars to two decimal places, along with the inputs and monthly compounding period; report command errors instead of presenting a result.
+- Without arguments the script uses the original example values; do not use those defaults unless they match the user's request.

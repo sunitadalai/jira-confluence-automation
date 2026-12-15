@@ -1,0 +1,7 @@
+- Use `tools/retrieval.py` to read a UTF-8 CSV file or the `Roles` worksheet of an XLSX file and return its rows as CSV.
+- Obtain the input file path from the user; ask for it if it is missing, and do not use the script for legacy `.xls` files.
+- From the repository root on Windows, run `python tools\retrieval.py "<input-file-path>"`, replacing the placeholder with the provided path; adapt the path for other platforms.
+- For XLSX input, install the dependency with `python -m pip install -r tools\requirements.txt` if `openpyxl` is missing; CSV input does not require it.
+- Treat stdout as UTF-8 CSV; present the requested results without unnecessarily exposing sensitive names or budget values.
+- Report errors such as a missing file, unsupported extension, or missing `Roles` worksheet; do not claim data was retrieved after a failure.
+- Do not assume the script validates, filters, redacts, or calculates spreadsheet data.

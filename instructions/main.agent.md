@@ -18,6 +18,10 @@ Each entry below is an instruction file with a one-line description. Optional su
   + Keywords: status report, weekly status, weekly report, team update, accomplishments, blockers
   + Target: `reports/weekly-status-*.md`
   + Exceptions: for the detailed 7-section project status report, use `reports/template.md` and `reports/instructions.md` instead.
+- [`./instructions/calculate-compound-interest.agent.md`](./calculate-compound-interest.agent.md) — calculate monthly compound interest using the command-line script.
+  + Keywords: compound interest, monthly compounding, compound growth
+- [`./instructions/use-retrieval.agent.md`](./use-retrieval.agent.md) — retrieve CSV rows from a CSV file or an XLSX Roles worksheet.
+  + Keywords: retrieve spreadsheet data, read CSV, read XLSX, retrieval
 
 ## Adding instructions
 
