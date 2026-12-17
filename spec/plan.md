@@ -2,7 +2,7 @@
 
 **Branch**: `TBD` | **Date**: 2026-12-17 | **Spec**: [specification.md](./specification.md)
 
-**Status**: Provisional. The specification remains a draft and has blocking open questions recorded in [clarify.md](./clarify.md). No implementation phase should begin until Phase 0 exits.
+**Status**: Ready for implementation. The owner-approved decisions are recorded in [specification.md](./specification.md); T001–T008 are complete.
 
 ## Summary
 
@@ -10,44 +10,44 @@ Deliver a local, single-user React dashboard backed by an Express API that retri
 
 The declared technology baseline is React 18 with Vite, Node.js with Express, and PostgreSQL 15 via Docker. The API must keep Atlassian credentials server-side, retrieve complete paginated results, and report errors without presenting incomplete or fabricated metrics as valid.
 
-Implementation is gated on resolving the source-spec stack conflict, deciding what PostgreSQL stores, defining the local access boundary, and agreeing on story-point and burndown semantics. The plan does not choose answers to those questions on the user's behalf.
+The owner approved Jira-only/read-only scope, loopback-only access, latest-good-snapshot persistence, TypeScript, mock mode, point eligibility and burndown behavior, field-selection defaults, and stale-data handling. The implementation uses a current snapshot only and never fabricates historical burndown points.
 
 ## Technical Context
 
-**Language/Version**: Frontend language and exact Node.js version are not pinned. Node.js v26.15.0 is available in the current environment; confirm and pin the project runtime during Phase 0.  
-**Primary Dependencies**: React 18, Vite, Express. Charting, Jira API client, PostgreSQL driver, migration tool, and test runners remain to be selected.  
-**Storage**: PostgreSQL 15 via Docker is specified by the constitution; data to persist, if any, and retention are unresolved.  
-**Testing**: Focused unit tests, integration tests against mocked Jira responses, and browser-level acceptance checks. Select concrete test tools during foundation setup. Ordinary tests must not require live Jira credentials.  
+**Language/Version**: TypeScript for frontend and backend; Node.js v26.15.0 is available and will be pinned in repository runtime configuration.
+**Primary Dependencies**: React 18, Vite, Express, PostgreSQL driver, Jira REST APIs, and a React chart library.
+**Storage**: PostgreSQL 15 via Docker stores one latest-good normalized active-sprint snapshot only. Successful refreshes replace it; failed/partial refreshes do not.
+**Testing**: Focused unit and API integration tests with mocked Jira responses, UI acceptance checks, and PostgreSQL migration/repository validation. Routine tests do not require live Jira credentials.
 **Target Platform**: Local Node.js service and browser on the developer's machine. Supported operating systems and browser versions are not specified.  
 **Project Type**: Local web application with separate frontend and backend.  
-**Performance Goals**: No response-time or issue-volume threshold is specified. Define a measurable target only if required by the product owner.  
-**Constraints**: One user, one configured Jira board, active sprint only, read-only Jira access, no background polling, and no credentials in browser-delivered code. Access binding/authentication and database persistence require clarification.  
+**Performance Goals**: No numeric response-time or issue-volume threshold is required for this prototype.
+**Constraints**: One user, one configured Jira board, active sprint only, read-only Jira access, no background polling, loopback-only binding, no app login, no credentials in browser-delivered code, and no historical snapshot retention.
 **Scale/Scope**: One local user and one active sprint. Maximum issue volume is unspecified.
 
 ## Constitution Check
 
-**Gate: HOLD — not passed.** The decisions below must be resolved before technical research or implementation begins.
+**Gate: PASS.** T001–T008 are complete; the owner-approved decisions are reflected in the specification and this plan.
 
 | Constitution principle | Status | Plan response / required action |
 |---|---|---|
-| Requirements before implementation | **Blocked** | `REQUIREMENTS.md` specifies Python/FastAPI while the constitution specifies React/Vite, Node/Express, and PostgreSQL. Reconcile the source document and specification first. |
-| Technology baseline | **Provisional pass** | Use the constitution's stack as the target, subject to confirming that the legacy Python/FastAPI requirement is obsolete. Pin exact runtime and language versions in Phase 0. |
-| Security and credential handling | **Blocked** | Keep credentials backend-only and in ignored local configuration. Decide whether the service is loopback-only or requires authentication; define backend authorization accordingly. |
-| Safe Atlassian integrations | **Pass with design work required** | Use supported Jira APIs, complete pagination, timeouts, bounded safe retries, and clear errors. Research the available current-sprint burndown history before committing to that implementation. |
-| Data integrity and minimization | **Blocked** | PostgreSQL is mandated but its purpose and retention are unspecified. Define the persisted data before designing schema or migrations. |
+| Requirements before implementation | **Pass** | T001 aligned the stack; T002–T008 recorded and incorporated the approved scope, access, persistence, and metric decisions. |
+| Technology baseline | **Pass** | Use React 18/Vite, Node.js v26.15.0/Express, TypeScript, npm workspaces, and PostgreSQL 15 via Docker. |
+| Security and credential handling | **Pass** | Use ignored `.env`, backend-only Jira Basic auth, loopback binding, and reject untrusted browser origins; no app login is required for this local-only v1. |
+| Safe Atlassian integrations | **Pass** | Use the enhanced token-paginated sprint-issues endpoint and bulk changelog API recorded in `spec/research.md`; enforce complete pagination, timeouts, bounded safe retries, and clear errors. |
+| Data integrity and minimization | **Pass** | Persist one latest-good normalized snapshot with only the fields needed for the dashboard; replace it transactionally after a complete successful refresh. |
 | Testable, maintainable changes | **Pass** | Separate UI, API, Jira integration, metrics, and persistence responsibilities. Use fixtures/mocks and avoid live credentials in routine tests. |
-| Accessible and clear user experience | **Needs acceptance criteria** | Include keyboard access, semantic controls, loading/empty/error states, and a text alternative for chart information in validation. |
-| Reproducible development | **Planned** | Document setup, environment variables, database startup if used, migrations if needed, and test/build commands. |
+| Accessible and clear user experience | **Pass** | Include keyboard access, semantic controls, loading/empty/error/stale states, and a text alternative for burndown information. |
+| Reproducible development | **Planned** | Document setup, environment variables, PostgreSQL startup/migrations, and test/build commands. |
 
 ## Architecture Direction
 
-Subject to the Phase 0 decisions:
+As approved in Phase 0:
 
 1. The React/Vite frontend calls the Express API; it never receives Jira credentials.
 2. The Express API validates configuration, resolves the configured board and active sprint, retrieves all relevant Jira pages, and maps Jira responses into a stable internal representation.
 3. Metric calculations are separate from transport and UI code. Issue completion uses the `Done` status category and the agreed Epic/sub-task rules.
-4. Story-point calculations use the agreed field-selection and commitment rules. Burndown is implemented only after its definition and source-data availability are confirmed.
-5. PostgreSQL is used only for data explicitly approved for persistence. The plan does not assume snapshotting, caching, or credential storage in the database.
+4. Story-point calculations use the agreed field-selection and commitment rules. Burndown uses complete changelogs when available and returns an explicit unavailable state when completeness cannot be proved.
+5. PostgreSQL stores one latest-good normalized active-sprint snapshot for stale fallback; it stores no credentials or historical snapshots.
 6. Initial load and the manual refresh control call the same refresh path. No timer-based polling is introduced.
 
 ## Project Structure
@@ -68,52 +68,54 @@ spec/
 apps/
 ├── web/
 │   ├── src/
-│   │   ├── features/sprint-dashboard/
-│   │   ├── components/
-│   │   └── api/
+│   │   ├── api/
+│   │   ├── App.css
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
 │   └── tests/
 └── api/
     ├── src/
-    │   ├── config/
-    │   ├── routes/
+    │   ├── app.ts
+    │   ├── config.ts
+    │   ├── errors.ts
     │   ├── jira/
-    │   ├── services/
     │   ├── metrics/
-    │   └── errors/
+    │   ├── persistence/
+    │   └── services/
     └── tests/
 packages/
-└── shared/                 # Shared request/response types if needed
-db/                         # Add migrations only if persisted data is approved
-tests/
-└── fixtures/jira/
+└── shared/                 # Shared API contracts
+db/
+└── migrations/             # Versioned snapshot schema
+docker-compose.yml
+.env.example
+README.md
 ```
 
-**Structure Decision**: Use a small web-app monorepo with a separate React frontend and Express API, following Constitution §6. Keep PostgreSQL migrations and container configuration conditional on the Phase 0 persistence decision. Do not place application code under the unrelated training/report directories.
+Mock Jira responses are defined in the API data-source tests; browser behavior is covered in `apps/web/tests/`. **Structure Decision**: Use a small TypeScript npm-workspace monorepo with a React/Vite frontend, Express API, shared API contracts, and PostgreSQL 15 migrations/container configuration. Do not place application code under unrelated training/report directories.
 
 ## Phases and Milestones
 
-### Phase 0 — Resolve specification and security gates
+### Phase 0 — Resolve specification and security gates (Complete)
 
-**Purpose**: Remove decisions that would otherwise force architectural guesses.
+**Purpose**: Record owner-approved decisions before implementation.
 
-**Work**:
+**Approved decisions**:
 
-- Confirm the authoritative stack and reconcile `REQUIREMENTS.md` with `constitution.md`.
-- Confirm that this increment is Jira-only and read-only; state whether Confluence belongs in a later feature.
-- Decide what PostgreSQL must store and the retention policy, or amend the constitution if it is not needed for this feature.
-- Define the local network boundary: loopback-only access or an authentication requirement.
-- Resolve committed story-point semantics, point eligibility, burndown units/history/time rules, missing values, zero-issue display, and field-detection failure behavior.
-- Confirm whether mock-data mode is in scope. If not confirmed, remove FR-018 from mandatory functional requirements.
-- Reconcile configuration details, including `.env` variables and Jira authentication, and define observable error/stale-data behavior.
-- Update the specification with approved decisions and testable acceptance criteria.
+- Jira-only and read-only; Confluence is deferred to a separate specification.
+- PostgreSQL stores the latest successful normalized active-sprint snapshot only, replacing it after successful refresh or sprint change.
+- Bind frontend and API to loopback; no application login. Use Jira Basic auth from `.env`.
+- TypeScript for frontend and backend; include explicit mock mode.
+- Current-scope points use the issue-count eligibility rule: exclude Epics, include sub-tasks; missing values are omitted and counted.
+- Daily actual story-point burndown uses local server calendar days, no ideal line, and is unavailable if history or membership is incomplete.
+- Failed refresh retains last good data as stale with the last-success time; no saved data returns an explicit unavailable error.
+- Zero eligible issues display `N/A`; board ID and name must resolve consistently; automatic field detection requires a unique exact case-insensitive match.
+- Retry safe read requests at most twice and respect `Retry-After`; do not retry authentication or permission errors. No numeric performance SLO is required.
 
-**Exit criteria**:
+**Exit criteria**: Met. T001–T008 are complete; the approved specification contains testable requirements.
 
-- No blocking items remain from C-1, C-2, C-4, Q-1, Q-3, or Q-10 in `clarify.md`.
-- The technology baseline, local access model, persistence responsibility, metric definitions, and burndown data source are approved.
-- Mandatory requirements no longer contain unresolved alternatives.
-
-**Milestone M0 — Specification ready**: Constitution check passes and the specification is ready for implementation design.
+**Milestone M0 — Specification ready**: Complete.
 
 ### Phase 1 — Establish the development foundation
 
@@ -122,18 +124,18 @@ tests/
 **Work**:
 
 - Create the root workspace and separate frontend/API/shared-package structure.
-- Pin the approved Node.js runtime and choose JavaScript or TypeScript, package manager, and test/build tools.
+- Pin Node.js v26.15.0, use TypeScript and npm workspaces, and select test/build tools.
 - Scaffold React 18 with Vite and the Express API with separate start, test, and build commands.
 - Add safe configuration loading and an `.env.example`; confirm `.env` and local data are ignored by version control.
 - Add a minimal API health endpoint and a frontend shell with loading, empty, and error state foundations.
-- If Phase 0 approves database use, add PostgreSQL 15 Docker startup, connection configuration, and the selected migration mechanism. Do not add a schema before the data model is approved.
+- Add PostgreSQL 15 Docker startup, connection configuration, migration mechanism, and the approved latest-snapshot schema.
 
 **Exit criteria**:
 
 - Frontend and API start locally using documented commands.
 - Configuration validation reports missing required values without exposing secrets.
 - No Atlassian request is required for local startup or routine tests.
-- If the database is in scope, PostgreSQL starts, readiness is checked, and an empty migration baseline can be applied.
+- PostgreSQL starts, readiness is checked, and the latest-snapshot migration applies.
 
 **Milestone M1 — Local foundation runs**: The app shell, API, and approved local dependencies start reproducibly.
 
@@ -145,9 +147,10 @@ tests/
 
 - Implement backend-only Jira configuration and credential handling.
 - Resolve the configured board unambiguously and determine its active sprint.
-- Retrieve sprint issues using complete pagination and the agreed issue-selection rules.
+- Retrieve sprint issues using the supported enhanced sprint-issues endpoint and complete token pagination.
 - Retrieve Jira field metadata and apply the approved story-points field detection/override policy.
 - Apply request timeouts, bounded safe retries, and explicit handling for authentication errors, permission errors, rate limits, malformed responses, and partial results.
+- Retrieve issue changelogs in bounded batches and reconstruct daily remaining points only when sprint membership and the relevant history are complete.
 - Create deterministic fixtures and mocked Jira responses for successful and failing cases.
 
 **Exit criteria**:
@@ -167,9 +170,9 @@ tests/
 
 - Calculate eligible issue totals, completed counts, and percentage using the approved inclusion rules.
 - Treat Jira's `Done` status category as complete regardless of the status display name.
-- Exclude Epics and include sub-tasks as specified, applying the final agreed rules for edge cases.
+- Exclude Epics and include sub-tasks; display `N/A` when the eligible set is empty.
 - Render the counts and percentage in the React dashboard with accessible labels and loading, empty, and error states.
-- Ensure a zero-issue sprint cannot produce an invalid numeric value.
+- Ensure a zero-issue sprint displays `N/A` and cannot produce an invalid numeric value.
 
 **Exit criteria**:
 
@@ -186,8 +189,8 @@ tests/
 **Work**:
 
 - Apply the approved field detection and override behavior.
-- Calculate committed and completed points using the approved issue eligibility and scope-change rules.
-- Handle missing, invalid, and fractional estimates as agreed.
+- Calculate current-scope committed points and Done-category points using the same issue eligibility rules as counts.
+- Omit missing estimates from totals and report the number of unestimated eligible issues.
 - Display the totals and any approved data-quality warning in the dashboard.
 
 **Exit criteria**:
@@ -203,18 +206,18 @@ tests/
 
 **Work**:
 
-- Confirm Jira's available data for the current sprint against the approved burndown definition.
-- Implement time-series retrieval/transformation and chart rendering for the chosen unit, interval, time zone, working days, ideal line, and scope-change behavior.
+- Retrieve changelogs for sprint issue candidates using the official bulk changelog API and establish the complete sprint membership/history set.
+- Reconstruct daily actual remaining story points at local server calendar-day boundaries; do not generate an ideal line.
 - Provide an accessible text summary or equivalent non-visual representation.
-- Show an explicit unavailable state when history is missing; never synthesize unsupported historical values.
+- Show an explicit unavailable state if history or membership is missing/incomplete; never synthesize unsupported historical values.
 
 **Exit criteria**:
 
 - The data source and calculated series match a reviewed fixture with known values.
-- Scope changes, reopened work, missing history, and zero remaining work follow the approved rules.
+- Scope changes and reopened work are reflected only where complete Jira changelog records establish the history; otherwise the series is unavailable.
 - Visual and non-visual chart information is understandable and accessible.
 
-**Milestone M5 — Burndown verified**: Story 3 and SC-007 pass, or the feature is explicitly descoped if the required source data is unavailable.
+**Milestone M5 — Burndown verified**: Fixture-driven reconstruction passes, and live Jira data either produces a complete series or an explicit unavailable state without fabricated values.
 
 ### Phase 6 — Integrate refresh, persistence, and operational behavior
 
@@ -224,16 +227,16 @@ tests/
 
 - Trigger the shared data retrieval path on initial page load and from the manual refresh control.
 - Prevent timer-based polling; define behavior for repeated or overlapping manual refreshes.
-- Apply the agreed stale-data policy after failures and expose the last-successful-refresh state if approved.
-- Implement only the database persistence and migrations approved in Phase 0.
-- Enforce the agreed loopback/authentication boundary and ensure error messages do not disclose secrets.
+- On failed/partial Jira refresh, retain the previous snapshot, show it as stale with its last-success time, or return an unavailable state if no good snapshot exists.
+- Persist only the latest-good normalized snapshot; atomically replace it only after successful complete refresh.
+- Enforce loopback binding and trusted-origin checks; ensure errors do not disclose secrets.
 - Add rate-limit and timeout behavior consistent with the no-polling requirement.
 
 **Exit criteria**:
 
 - Tests verify initial load, explicit refresh, no automatic polling, and refresh failure behavior.
 - Access-boundary tests and secret-leak checks pass.
-- If PostgreSQL is used, persistence, migrations, retention, and failure handling match the approved data policy.
+- Snapshot persistence, migration, replacement, stale fallback, and retention match the approved policy.
 
 **Milestone M6 — Refresh and operational controls verified**: Story 4, security criteria, and approved persistence behavior pass.
 
@@ -244,7 +247,7 @@ tests/
 **Work**:
 
 - Run unit, integration, and frontend/browser acceptance checks using fixtures and mocks.
-- Perform a controlled manual check against the configured Jira board without committing credentials or real data.
+- Perform a controlled read-only manual check against the configured Jira board when the owner has configured `.env`; otherwise record the live smoke test as skipped with that reason.
 - Verify startup, shutdown, Docker/database procedures if applicable, and recovery from unavailable Jira/database services.
 - Update project setup and operation documentation; record any deferred questions as explicit follow-up scope.
 
@@ -260,18 +263,16 @@ tests/
 
 | Risk / dependency | Impact | Mitigation / decision point |
 |---|---|---|
-| `REQUIREMENTS.md` still names Python/FastAPI | Conflicting setup and architecture decisions | Resolve in Phase 0; update the authoritative requirement source before implementation. |
-| PostgreSQL has no defined data responsibility | Unnecessary database work or missing required persistence | Approve the stored data and retention policy before schema work. |
-| Local app access model is unspecified | Jira data could be exposed to other local-network users | Decide loopback-only binding or authentication before exposing the API. |
-| Jira permissions, pagination, or rate limits constrain data access | Incomplete or unavailable metrics | Validate permissions and pagination early with mocked and controlled integration tests. |
-| Jira does not provide the needed burndown history | P1 chart cannot be computed truthfully | Prove source-data availability in Phase 2/5; descope or revise requirements if unavailable. |
-| Story-point fields vary by Jira site/project | Wrong point totals | Resolve detection rules and override behavior; make field selection observable and testable. |
-| Metric and edge-case decisions remain open | Rework and nondeterministic acceptance tests | Complete Phase 0 before coding metric logic. |
+| Jira permissions, pagination, or rate limits constrain data access | Incomplete or unavailable metrics | Test complete pagination, bounded retries, and permission failures with fixtures; report live permission requirements clearly. |
+| Jira does not provide complete issue/sprint history for burndown | Daily series cannot be computed truthfully | Return burndown unavailable unless membership and changelog completeness are established. |
+| Story-point fields vary by Jira site/project | Wrong point totals | Require unique exact-name detection or explicit field-ID override; fail clearly on ambiguity. |
+| PostgreSQL is unavailable during refresh | New data cannot be safely retained as last-good | Treat refresh as unsuccessful, preserve the prior snapshot, and surface explicit stale/unavailable status. |
+| Local API is called from an untrusted browser origin | Local Jira data might be queried through a browser-triggered request | Bind to loopback and validate browser origins on state-changing refresh requests. |
 
 ## Completion Criteria
 
 - Phases M0–M7 exit criteria are satisfied, or any removed feature is explicitly descoped in the specification.
 - Constitution checks pass after design and before implementation.
-- Accepted success criteria SC-001 through SC-007 are verified.
+- Accepted success criteria SC-001 through SC-010 are verified.
 - No Jira credentials or unapproved data are committed or sent to the frontend.
 - The application has no periodic Jira polling.

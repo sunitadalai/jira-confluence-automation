@@ -1,0 +1,31 @@
+{
+  "name": "jira-sprint-progress-dashboard",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": ">=26.15.0 <27",
+    "npm": ">=11.21.3 <12"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @jira-dashboard/shared && concurrently -k -n API,WEB \"npm run dev -w @jira-dashboard/api\" \"npm run dev -w @jira-dashboard/web\"",
+    "build": "npm run build -w @jira-dashboard/shared && npm run build -w @jira-dashboard/api && npm run build -w @jira-dashboard/web",
+    "typecheck": "npm run build -w @jira-dashboard/shared && npm run typecheck -w @jira-dashboard/api && npm run typecheck -w @jira-dashboard/web",
+    "test": "npm run build -w @jira-dashboard/shared && npm run test -w @jira-dashboard/api && npm run test -w @jira-dashboard/web",
+    "test:integration": "npm run build -w @jira-dashboard/shared && npm run test:integration -w @jira-dashboard/api",
+    "lint": "npm run lint --workspaces --if-present",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,json,css,html}\" \"packages/**/*.{ts,tsx,json}\" \"*.json\" \"*.yml\"",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w @jira-dashboard/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "^3.10.3"
+  }
+}

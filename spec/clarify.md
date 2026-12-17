@@ -2,15 +2,19 @@
 
 **Reviewed:** 2026-12-17  
 **Documents:** [`constitution.md`](./constitution.md), [`specification.md`](./specification.md)  
-**Outcome:** The specification has a useful scope and several testable requirements, but it is not ready for technical planning until the blocking decisions below are resolved.
+**Outcome:** Historical review findings below were addressed through owner-approved decisions recorded in `spec/specification.md`. They are no longer implementation blockers; Jira credentials remain a local setup dependency for live testing.
+
+## Owner-Approved Decision Update
+
+The owner approved Jira-only/read-only scope, latest-good-snapshot persistence, loopback-only access without app login, current-scope point totals with Epic exclusion/sub-task inclusion, a daily local-time actual story-point burndown with no ideal line, explicit mock mode, TypeScript, Basic auth through ignored `.env`, the stated field-detection/error/retry defaults, and the specified stale-data behavior. The remaining items below document the original review and must not be interpreted as unresolved requirements.
 
 ## 1. Contradictions and scope conflicts
 
-### C-1. The source requirements and constitution specify different technology stacks — Blocking
+### C-1. The source requirements and constitution specify different technology stacks — Resolved by T001
 
-`REQUIREMENTS.md` names Python/FastAPI, while Constitution §2 requires React 18/Vite, Node.js/Express, and PostgreSQL 15 via Docker. The specification delegates implementation technology to the constitution but does not resolve or supersede the source document.
+`REQUIREMENTS.md` previously named Python/FastAPI, while Constitution §2 requires React 18/Vite, Node.js/Express, and PostgreSQL 15 via Docker. T001 aligns the requirements and specification with the owner-approved constitution baseline.
 
-**Clarify:** Is the Python/FastAPI stack obsolete, and should `REQUIREMENTS.md` be updated to match the constitution before planning?
+**Resolution:** The owner-approved React 18/Vite, Node.js/Express, and PostgreSQL 15 via Docker baseline is authoritative. `REQUIREMENTS.md`, the constitution, and `spec/specification.md` state the same baseline.
 
 ### C-2. PostgreSQL is mandatory, but the feature defines no persisted data — Blocking
 
@@ -146,14 +150,13 @@ Success Criteria cover fixture calculations and no polling, but the fixture cont
 - The SpecKit metadata leaves **Feature Branch** as `TBD`. Set it when a feature branch is chosen, or state that no branch is used for this specification.
 - Specification FR-016 and FR-017 both cover board configuration by ID/name; consolidate or clarify the distinct behavior each requirement adds.
 - Specification FR-006 and NFR-001 both prohibit background polling; keep one normative rule or define a distinct purpose for each to avoid drift.
-- The constitution says the documents must be reconciled before implementation. Resolve C-1 and C-2 before creating the technical plan or implementation tasks.
+- T001 resolved the stack mismatch in C-1. Resolve the remaining blocking decisions, including C-2, before implementation.
 
 ## Recommended clarification order
 
-1. Confirm the authoritative stack and align `REQUIREMENTS.md` (C-1).
-2. Decide database persistence and local access/security boundaries (C-2, C-4).
-3. Confirm feature scope: Jira-only/read-only versus broader Jira/Confluence automation (C-3).
-4. Define the metric rules: committed points, point eligibility, and burndown semantics (Q-1 through Q-4).
-5. Define complete data selection, pagination, status, and numeric edge cases (Q-5 through Q-9).
-6. Finalize configuration, refresh failures, and security acceptance checks (Q-10 through Q-13).
-7. Add measurable performance, accessibility, and test acceptance criteria as needed (Q-14 through Q-16).
+1. Decide database persistence and local access/security boundaries (C-2, C-4).
+2. Confirm feature scope: Jira-only/read-only versus broader Jira/Confluence automation (C-3).
+3. Define the metric rules: committed points, point eligibility, and burndown semantics (Q-1 through Q-4).
+4. Define complete data selection, pagination, status, and numeric edge cases (Q-5 through Q-9).
+5. Finalize configuration, refresh failures, and security acceptance checks (Q-10 through Q-13).
+6. Add measurable performance, accessibility, and test acceptance criteria as needed (Q-14 through Q-16).

@@ -1,6 +1,6 @@
 # Jira/Confluence Automation Project Constitution
 
-**Version:** 1.0.0 (initial draft)  
+**Version:** 1.0.1
 **Last amended:** 2026-12-17
 
 ## Purpose
@@ -66,4 +66,4 @@ This constitution sets the principles for designing, building, and maintaining t
 - These principles apply to feature specifications, plans, implementation, testing, and review.
 - When existing project documents conflict with this constitution, reconcile the documents before implementing the affected work; do not silently choose one stack or behavior.
 - Amendments must include a rationale and update the version and amendment date.
-- The current project requirements document names Python/FastAPI, which conflicts with the technology baseline above. Align that document with the chosen React/Node.js/PostgreSQL stack before implementation begins.
+- The source requirements originally named Python/FastAPI. T001 aligned them with the React/Vite, Node.js/Express, and PostgreSQL 15 via Docker baseline above; keep the project documents consistent with this baseline.
