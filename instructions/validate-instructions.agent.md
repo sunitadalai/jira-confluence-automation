@@ -1,0 +1,9 @@
+- Use this instruction when the user asks to validate, review or audit instruction files against this repository's conventions.
+- Resolve the requested scope from `instructions/main.agent.md`; when asked to review all instructions, include registered `.agent.md` and `SKILL.md` files, but exclude catalogs from leaf-file checks.
+- Read every target file completely before evaluating it, and apply `instructions/creating-instructions/SKILL.md` as the source of repository conventions.
+- Check that each leaf instruction has a verb-first, hyphen-separated filename ending in `.agent.md`; check that each skill's `SKILL.md` has `name`, `description` and `version` frontmatter.
+- Check that instruction content follows one focused responsibility, uses concise actionable bullets without headers or sections, uses backticks for paths and commands, and avoids hard-wrapped prose.
+- Check that each instruction and skill is registered in `instructions/main.agent.md` with a working link, a one-line description and Keywords.
+- Check that referenced files and examples resolve, and that wrappers for the repository's IDEs exist and point to the correct instruction using platform-specific syntax.
+- Report each issue with its file path, line number when available, expected convention and observed problem; state when no issues are found.
+- Do not modify instruction files while validating unless the user asks for fixes.

@@ -22,6 +22,10 @@ Each entry below is an instruction file with a one-line description. Optional su
   + Keywords: compound interest, monthly compounding, compound growth
 - [`./instructions/use-retrieval.agent.md`](./use-retrieval.agent.md) — retrieve CSV rows from a CSV file or an XLSX Roles worksheet.
   + Keywords: retrieve spreadsheet data, read CSV, read XLSX, retrieval
+- [`./instructions/validate-instructions.agent.md`](./validate-instructions.agent.md) — validate instruction files against repository conventions.
+  + Keywords: validate instructions, review instructions, instruction audit, check instruction format
+  + Target: `instructions/**/*.agent.md`, `instructions/**/SKILL.md`
+  + Exceptions: do not modify files unless requested.
 
 ## Adding instructions
 
