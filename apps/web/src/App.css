@@ -179,7 +179,8 @@
 }
 
 .metric-card,
-.chart-card {
+.chart-card,
+.message-card {
   min-width: 0;
   padding: 23px 25px;
   border: 1px solid #e8ebf3;
@@ -300,6 +301,48 @@
 
 .chart-card {
   padding: 24px 25px 21px;
+}
+
+.message-card {
+  margin-top: 20px;
+}
+
+.message-card h2 {
+  margin: 0;
+  color: #272b42;
+  font-family: Manrope, 'Segoe UI', sans-serif;
+  font-size: 16px;
+}
+
+.message-card p {
+  color: #737b96;
+  font-size: 12px;
+}
+
+.message-card form {
+  display: grid;
+  gap: 8px;
+}
+
+.message-card label {
+  color: #424862;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.message-card input,
+.message-card textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd0df;
+  border-radius: 8px;
+  color: #20243a;
+  background: #fff;
+}
+
+.message-card form button {
+  justify-self: start;
+  margin-top: 8px;
 }
 
 .chart-heading {

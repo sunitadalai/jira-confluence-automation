@@ -18,6 +18,8 @@ npm run dev
 
 Open `http://127.0.0.1:5173/`. The page displays a sample-data notice and makes no Jira requests.
 
+The dashboard's message form displays a local confirmation only. Submissions are not sent or saved.
+
 ## Configure PostgreSQL
 
 Copy the safe example and start the local database:

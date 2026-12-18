@@ -21,11 +21,14 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
 button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
 summary:focus-visible {
   outline: 3px solid #6876ed;
   outline-offset: 3px;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -170,6 +170,8 @@ function App() {
             Refreshing sprint data…
           </p>
         )}
+
+        <MessageForm />
       </main>
 
       <footer className="app-footer">
@@ -182,6 +184,38 @@ function App() {
         )}
       </footer>
     </div>
+  )
+}
+
+function MessageForm() {
+  const [submitted, setSubmitted] = useState(false)
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    event.currentTarget.reset()
+    setSubmitted(true)
+  }
+
+  return (
+    <section className="message-card" aria-labelledby="message-title">
+      <h2 id="message-title">Send a message</h2>
+      <p>Submissions are shown locally only; they are not sent or saved.</p>
+      <form onSubmit={handleSubmit} onChange={() => setSubmitted(false)}>
+        <label htmlFor="message-name">Name</label>
+        <input id="message-name" name="name" autoComplete="name" required />
+
+        <label htmlFor="message-email">Email</label>
+        <input id="message-email" name="email" type="email" autoComplete="email" required />
+
+        <label htmlFor="message-body">Message</label>
+        <textarea id="message-body" name="message" rows={4} required />
+
+        <button className="secondary-button" type="submit">
+          Submit
+        </button>
+      </form>
+      {submitted && <p role="status">Form submitted locally. Nothing was sent or saved.</p>}
+    </section>
   )
 }
 

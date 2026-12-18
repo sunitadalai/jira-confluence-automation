@@ -54,6 +54,33 @@ beforeEach(() => {
 })
 
 describe('Sprint dashboard', () => {
+  it('validates the message form and shows a local-only confirmation', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Sprint Alpha' })
+
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(screen.queryByText('Form submitted locally. Nothing was sent or saved.')).toBeNull()
+
+    await user.type(screen.getByLabelText('Name'), 'Alex')
+    await user.type(screen.getByLabelText('Email'), 'invalid')
+    await user.type(screen.getByLabelText('Message'), 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(screen.queryByText('Form submitted locally. Nothing was sent or saved.')).toBeNull()
+
+    await user.clear(screen.getByLabelText('Email'))
+    await user.type(screen.getByLabelText('Email'), 'alex@example.com')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(
+      screen.getByText('Form submitted locally. Nothing was sent or saved.'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Name')).toHaveValue('')
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    await user.type(screen.getByLabelText('Name'), 'Sam')
+    expect(screen.queryByText('Form submitted locally. Nothing was sent or saved.')).toBeNull()
+  })
+
   it('loads on mount, labels mock data, and presents accessible progress', async () => {
     render(
       <StrictMode>
